@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagrama de Flujo - Sistema Hospitalario</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.6/dist/mermaid.min.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            padding: 30px 20px 40px;
+            margin-bottom: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 3px solid #73202d;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            color: #73202d;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .header h1 span { color: #B38E5D; }
+        .header p { color: #666; font-size: 15px; margin-top: 6px; }
+        
+        .mermaid-container {
+            background: #fafbfc;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+            min-height: 600px;
+        }
+        
+        .mermaid svg {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px 35px;
+            margin-top: 25px;
+            padding: 18px 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .legend-color.inicio { background: #2ecc71; }
+        .legend-color.proceso { background: #3498db; }
+        .legend-color.decision { background: #f39c12; }
+        .legend-color.subproceso { background: #1abc9c; }
+        .legend-color.error { background: #e74c3c; }
+        .legend-color.fin { background: #e74c3c; }
+        .legend-color.admin { background: #9b59b6; }
+        
+        @media (max-width: 768px) {
+            .container { padding: 15px 10px; }
+            .header h1 { font-size: 20px; }
+            .legend { gap: 10px 20px; padding: 12px 15px; }
+            .legend-item { font-size: 12px; }
+        }
+        
+        @media print {
+            .container { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="header">
+            <h1>🏥 Sistema de Gestion Hospitalaria</h1>
+            <p>Diagrama de Flujo de Navegacion — <span>Flujo completo del sistema</span></p>
+        </div>
+        
+        <div class="mermaid-container">
+            <div class="mermaid" id="diagrama-flujo">
+
+flowchart TB
+    classDef inicio fill:#2ecc71,color:#fff,stroke:#27ae60,stroke-width:3px
+    classDef proceso fill:#3498db,color:#fff,stroke:#2980b9,stroke-width:2px
+    classDef decision fill:#f39c12,color:#fff,stroke:#e67e22,stroke-width:2px
+    classDef fin fill:#e74c3c,color:#fff,stroke:#c0392b,stroke-width:2px
+    classDef admin fill:#9b59b6,color:#fff,stroke:#8e44ad,stroke-width:2px
+    classDef error fill:#e74c3c,color:#fff,stroke:#c0392b,stroke-width:2px
+    classDef subproceso fill:#1abc9c,color:#fff,stroke:#16a085,stroke-width:2px
+
+    INICIO(["🚀 INICIO"]) --> LOGIN
+
+    %% ==========================================
+    %% PASO 1: AUTENTICACIÓN
+    %% ==========================================
+    LOGIN["🔐 INICIAR SESIÓN<br>Usuario y Contraseña"] --> VALIDAR_LOGIN{"👤 ¿Credenciales<br>válidas?"}
+    
+    VALIDAR_LOGIN -->|❌ No| ERROR_LOGIN["❌ Error: Usuario o<br>contraseña incorrectos"]
+    ERROR_LOGIN --> LOGIN
+    
+    VALIDAR_LOGIN -->|✅ Sí| MENU_PRINCIPAL["🏠 MENÚ PRINCIPAL<br>Bienvenido al Sistema"]
+
+    MENU_PRINCIPAL --> OPCION{"📋 ¿Qué<br>desea hacer?"}
+
+    %% ==========================================
+    %% OPCIÓN 1: CONFIGURACIÓN INICIAL (ADMIN)
+    %% ==========================================
+    OPCION -->|🔧 Configurar<br>Sistema| CONFIGURACION["🔧 CONFIGURACIÓN INICIAL<br>Solo Administrador"]
+    
+    CONFIGURACION --> ADMIN_FLUJO
+    
+    subgraph ADMIN_FLUJO["⚙️ PASO 0: CONFIGURACIÓN INICIAL (Una sola vez)"]
+        direction TB
+        A1["1. Registrar Unidades Médicas"] --> A2
+        A2["2. Registrar Servicios Médicos"] --> A3
+        A3["3. Registrar Proveedores"] --> A4
+        A4["4. Registrar Tipos de Contrato"] --> A5
+        A5["5. Registrar CUCoP"] --> A6
+        A6["6. Registrar CIE-10 (Códigos 3 y 4)"] --> A7
+        A7["7. Registrar Insumos"] --> A8
+        A8["8. Crear Contratos"] --> A9
+        A9["9. Crear Usuarios<br>con Roles y Unidades"] --> ADMIN_FIN
+        ADMIN_FIN(["✅ Configuración<br>Completa"])
+        
+        class A1,A2,A3,A4,A5,A6,A7,A8,A9 subproceso
+        class ADMIN_FIN fin
+    end
+    
+    ADMIN_FIN --> MENU_PRINCIPAL
+
+    %% ==========================================
+    %% OPCIÓN 2: CAPTURA DE SERVICIOS (FLUJO PRINCIPAL)
+    %% ==========================================
+    OPCION -->|📋 Capturar<br>Servicios| CAPTURA_PASO1
+
+    subgraph CAPTURA_FLUJO["📋 FLUJO DE CAPTURA DE CÉDULA"]
+        direction TB
+        
+        P1["📄 PASO 1: CREAR CÉDULA<br>Seleccionar:<br>• Unidad Médica<br>• Contrato/Servicio<br>• Periodo"] --> P2
+        
+        P2["📋 PASO 2: REGISTRAR PACIENTE<br>Ingresar CURP del paciente<br>Si no existe, se crea automáticamente"] --> P3
+        
+        P3["🔍 PASO 3: BUSCAR DIAGNÓSTICO<br>Ingresar código CIE-10<br>El sistema valida y muestra la descripción"] --> P4
+        
+        P4["💊 PASO 4: SELECCIONAR INSUMO<br>Ingresar clave del insumo<br>El sistema muestra:<br>• Descripción<br>• Precio unitario"] --> P5
+        
+        P5["📅 PASO 5: REGISTRAR DETALLES<br>• Fecha del procedimiento<br>• Cantidad<br>• Folio de remisión<br>• Tipo de insumo"] --> P6
+        
+        P6["🧮 PASO 6: CALCULAR TOTALES<br>El sistema calcula automáticamente:<br>• Subtotal = Suma de detalles<br>• IVA = Subtotal × 16%<br>• Total = Subtotal + IVA"] --> P7
+        
+        P7{"💰 PASO 7: VALIDAR PRESUPUESTO<br>¿El total supera el<br>presupuesto del contrato?"} -->|❌ Sí| ERROR_PRESUPUESTO["❌ Error: Presupuesto excedido<br>El sistema bloquea el guardado"]
+        ERROR_PRESUPUESTO --> P5
+        
+        P7 -->|✅ No| P8
+        P8["💾 PASO 8: GUARDAR CÉDULA<br>La cédula queda con estado<br>PENDIENTE 🟡"] --> CAPTURA_FIN(["✅ Cédula Guardada"])
+        
+        class P1,P2,P3,P4,P5,P6,P8 subproceso
+        class P7 decision
+        class ERROR_PRESUPUESTO error
+        class CAPTURA_FIN fin
+    end
+
+    CAPTURA_FIN --> MENU_PRINCIPAL
+
+    %% ==========================================
+    %% OPCIÓN 3: FACTURACIÓN
+    %% ==========================================
+    OPCION -->|💰 Facturar| FACTURA_PASO1
+
+    subgraph FACTURA_FLUJO["💰 FLUJO DE FACTURACIÓN"]
+        direction TB
+        
+        Q1["🔍 PASO 1: SELECCIONAR CÉDULA<br>Buscar la cédula que<br>se va a facturar"] --> Q2
+        
+        Q2["💰 PASO 2: VERIFICAR SALDO<br>El sistema muestra:<br>• Total de la cédula<br>• Ya facturado<br>• Saldo disponible"] --> Q3
+        
+        Q3["🧾 PASO 3: REGISTRAR FACTURA<br>Ingresar:<br>• Número de factura<br>• Fecha de emisión<br>• Monto"] --> Q4
+        
+        Q4["🧮 PASO 4: CÁLCULO AUTOMÁTICO<br>El sistema calcula:<br>• Subtotal = Monto / 1.16<br>• IVA = Monto - Subtotal"] --> Q5
+        
+        Q5{"💰 PASO 5: VALIDAR SALDO<br>¿El monto supera el<br>saldo disponible?"} -->|❌ Sí| ERROR_SALDO["❌ Error: Saldo insuficiente<br>No se puede registrar la factura"]
+        ERROR_SALDO --> Q2
+        
+        Q5 -->|✅ No| Q6
+        Q6["💾 PASO 6: GUARDAR FACTURA<br>El sistema guarda la factura<br>con estado PENDIENTE"] --> Q7
+        
+        Q7["🔄 PASO 7: ACTUALIZAR ESTADO<br>El sistema recalcula el<br>estado de la cédula:<br>• Si facturado = Total → COMPLETO 🟢<br>• Si facturado > 0 → PARCIAL 🟠<br>• Si facturado = 0 → PENDIENTE 🟡"] --> Q8
+        
+        Q8["✅ PASO 8: FACTURA REGISTRADA<br>¿Desea marcar como pagada?"] -->|Sí| Q9
+        Q8 -->|No| FACTURA_FIN
+        
+        Q9["💳 MARCAR COMO PAGADA<br>Cambia estado de la factura<br>a COMPLETO"] --> FACTURA_FIN
+        
+        FACTURA_FIN(["✅ Factura Procesada"])
+        
+        class Q1,Q2,Q3,Q4,Q6,Q7,Q8,Q9 subproceso
+        class Q5 decision
+        class ERROR_SALDO error
+        class FACTURA_FIN fin
+    end
+
+    FACTURA_FIN --> MENU_PRINCIPAL
+
+    %% ==========================================
+    %% OPCIÓN 4: REPORTES
+    %% ==========================================
+    OPCION -->|📊 Generar<br>Reportes| REPORTE_PASO1
+
+    subgraph REPORTE_FLUJO["📊 FLUJO DE REPORTES"]
+        direction TB
+        
+        S1["📋 PASO 1: SELECCIONAR REPORTE<br>• Cédula de Productividad<br>• Informe de Facturas<br>• Concentrado de Servicios"] --> S2
+        
+        S2["📋 PASO 2: SELECCIONAR CÉDULA<br>Elegir la cédula de la que<br>se generará el reporte"] --> S3
+        
+        S3{"📄 PASO 3: FORMATO DE SALIDA<br>¿En qué formato desea<br>descargar?"} -->|Excel| S4_EXCEL
+        S3 -->|PDF| S4_PDF
+        
+        S4_EXCEL["📊 Generar archivo EXCEL<br>Con todos los detalles<br>y cálculos"] --> S5
+        S4_PDF["📄 Generar archivo PDF<br>Con diseño profesional<br>para impresión"] --> S5
+        
+        S5["⬇️ PASO 4: DESCARGAR<br>El archivo se descarga<br>automáticamente"] --> REPORTE_FIN
+        
+        REPORTE_FIN(["✅ Reporte Generado"])
+        
+        class S1,S2,S4_EXCEL,S4_PDF,S5 subproceso
+        class S3 decision
+        class REPORTE_FIN fin
+    end
+
+    REPORTE_FIN --> MENU_PRINCIPAL
+
+    %% ==========================================
+    %% OPCIÓN 5: CARGA MASIVA
+    %% ==========================================
+    OPCION -->|📤 Carga<br>Masiva| CARGA_PASO1
+
+    subgraph CARGA_FLUJO["📤 FLUJO DE CARGA MASIVA"]
+        direction TB
+        
+        T1["📂 PASO 1: SELECCIONAR ARCHIVO<br>Elegir archivo Excel<br>con la estructura definida"] --> T2
+        
+        T2["📋 PASO 2: SUBIR ARCHIVO<br>El sistema recibe el archivo<br>y comienza el procesamiento"] --> T3
+        
+        T3["✅ PASO 3: VALIDAR ESTRUCTURA<br>El sistema verifica:<br>• Formato correcto<br>• Columnas requeridas<br>• Datos válidos"] --> T4
+        
+        T4{"📋 PASO 4: ¿TODO VÁLIDO?"} -->|❌ No| ERROR_CARGA["❌ Error: Estructura inválida<br>Se rechaza el archivo"]
+        ERROR_CARGA --> CARGA_FIN_ERROR
+        
+        T4 -->|✅ Sí| T5
+        T5["⚙️ PASO 5: PROCESAR DATOS<br>El sistema:<br>• Crea/actualiza contratos<br>• Crea/actualiza insumos<br>• Asocia relaciones"] --> T6
+        
+        T6["📋 PASO 6: REPORTE DE CARGA<br>El sistema muestra:<br>• Contratos procesados<br>• Insumos procesados<br>• Errores encontrados"] --> CARGA_FIN
+        
+        CARGA_FIN(["✅ Carga Completada"])
+        CARGA_FIN_ERROR(["❌ Carga Fallida"])
+        
+        class T1,T2,T3,T5,T6 subproceso
+        class T4 decision
+        class ERROR_CARGA error
+        class CARGA_FIN fin
+        class CARGA_FIN_ERROR error
+    end
+
+    CARGA_FIN --> MENU_PRINCIPAL
+    CARGA_FIN_ERROR --> MENU_PRINCIPAL
+
+    %% ==========================================
+    %% OPCIÓN 6: ADMINISTRACIÓN DE USUARIOS
+    %% ==========================================
+    OPCION -->|👤 Administrar<br>Usuarios| USUARIO_FLUJO
+
+    subgraph USUARIO_FLUJO["👤 FLUJO DE ADMINISTRACIÓN DE USUARIOS"]
+        direction TB
+        
+        U1["📋 PASO 1: LISTAR USUARIOS<br>Ver todos los usuarios<br>del sistema"] --> U2
+        
+        U2{"📋 PASO 2: ¿QUÉ ACCIÓN?"} -->|Crear| U3_CREAR
+        U2 -->|Editar| U4_EDITAR
+        U2 -->|Eliminar| U5_ELIMINAR
+        
+        U3_CREAR["👤 PASO 3: CREAR USUARIO<br>• Username<br>• Contraseña<br>• Rol (ADMIN/USUARIO)<br>• Unidad Médica"] --> U6
+        
+        U4_EDITAR["✏️ PASO 4: EDITAR USUARIO<br>• Cambiar datos<br>• Cambiar rol<br>• Asignar otra unidad"] --> U6
+        
+        U5_ELIMINAR["🗑️ PASO 5: ELIMINAR<br>Confirmar eliminación<br>El sistema valida que no tenga<br>registros asociados"] --> U6
+        
+        U6["✅ OPERACIÓN COMPLETADA"] --> USUARIO_FIN
+        
+        USUARIO_FIN(["✅ Usuario Gestionado"])
+        
+        class U1,U3_CREAR,U4_EDITAR,U5_ELIMINAR,U6 subproceso
+        class U2 decision
+        class USUARIO_FIN fin
+    end
+
+    USUARIO_FIN --> MENU_PRINCIPAL
+
+    %% ==========================================
+    %% FIN DEL SISTEMA
+    %% ==========================================
+    OPCION -->|🚪 Cerrar<br>Sesión| CERRAR["🚪 CERRAR SESIÓN"]
+    CERRAR --> FIN(["👋 FIN"])
+    
+    class INICIO inicio
+    class LOGIN proceso
+    class VALIDAR_LOGIN decision
+    class ERROR_LOGIN error
+    class MENU_PRINCIPAL proceso
+    class OPCION decision
+    class CONFIGURACION admin
+    class CERRAR proceso
+    class FIN fin
+
+            </div>
+        </div>
+        
+        <!-- ========== LEYENDA ========== -->
+        <div class="legend">
+            <span class="legend-item"><span class="legend-color inicio"></span> Inicio / Fin</span>
+            <span class="legend-item"><span class="legend-color proceso"></span> Proceso</span>
+            <span class="legend-item"><span class="legend-color decision"></span> Decisión</span>
+            <span class="legend-item"><span class="legend-color subproceso"></span> Subproceso</span>
+            <span class="legend-item"><span class="legend-color error"></span> Error</span>
+            <span class="legend-item"><span class="legend-color admin"></span> Solo Administrador</span>
+        </div>
+        
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SCRIPTS -->
+    <!-- ============================================================ -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            mermaid.initialize({
+                startOnLoad: true,
+                theme: 'base',
+                themeVariables: {
+                    primaryColor: '#73202d',
+                    primaryTextColor: '#fff',
+                    primaryBorderColor: '#5a1823',
+                    lineColor: '#555',
+                    secondaryColor: '#f0f2f5',
+                    tertiaryColor: '#f8f9fa',
+                    fontFamily: 'Segoe UI, sans-serif',
+                    fontSize: '14px',
+                },
+                flowchart: {
+                    useMaxWidth: true,
+                    htmlLabels: true,
+                    curve: 'basis',
+                    padding: 20,
+                },
+                securityLevel: 'loose',
+            });
+        });
+    </script>
+
+</body>
+</html>
